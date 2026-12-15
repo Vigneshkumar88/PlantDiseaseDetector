@@ -1,25 +1,72 @@
 import torch
 import torch.nn as nn
 import json
+import os
+import urllib.request
 
+from pathlib import Path
 from torchvision import models, transforms
 from PIL import Image
+
+
+# Project directory
+BASE_DIR = Path(__file__).resolve().parent
+
+# Model path
+MODEL_PATH = BASE_DIR / "models" / "plant_disease_model.pth"
+
+# GitHub Release URL
+MODEL_URL = "https://github.com/USERNAME/REPOSITORY/releases/download/v1.0/plant_disease_model.pth"
 
 
 # Select CPU
 device = torch.device("cpu")
 
 
+# Download model automatically if it doesn't exist
+def download_model():
+
+    if not MODEL_PATH.exists():
+
+        print("Downloading PlantCare AI model...")
+
+        # Create models folder
+        MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+        temp_path = str(MODEL_PATH) + ".download"
+
+        try:
+            with urllib.request.urlopen(MODEL_URL, timeout=60) as response:
+                with open(temp_path, "wb") as file:
+
+                    while True:
+                        chunk = response.read(1024 * 1024)
+
+                        if not chunk:
+                            break
+
+                        file.write(chunk)
+
+            os.replace(temp_path, MODEL_PATH)
+
+            print("Model downloaded successfully!")
+
+        except Exception as e:
+
+            if os.path.exists(temp_path):
+                os.remove(temp_path)
+
+            raise RuntimeError(
+                f"Failed to download the trained model: {e}"
+            )
+
+
+# Download model before loading
+download_model()
+
+
 # Load class names
-# from torchvision import datasets
-
-# train_data = datasets.ImageFolder("dataset/split/train")
-
-# class_names = train_data.classes
-
-
-# Load class names from JSON
-with open("class_names.json", "r") as file:
+with open(BASE_DIR / "class_names.json", "r") as file:
     class_names = json.load(file)
 
 
@@ -37,7 +84,7 @@ model.fc = nn.Linear(
 # Load trained weights
 model.load_state_dict(
     torch.load(
-        "models/plant_disease_model.pth",
+        MODEL_PATH,
         map_location=device,
         weights_only=True
     )
