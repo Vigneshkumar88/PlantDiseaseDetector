@@ -16,7 +16,7 @@ BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "models" / "plant_disease_model.pth"
 
 # GitHub Release URL
-MODEL_URL = "https://github.com/USERNAME/REPOSITORY/releases/download/v1.0/plant_disease_model.pth"
+MODEL_URL = "https://github.com/Vigneshkumar88/PlantDiseaseDetector/releases/download/v1.0/plant_disease_model.pth"
 
 
 # Select CPU
